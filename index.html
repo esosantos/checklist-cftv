@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist Técnico – Avaliação de CFTV</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body { background-color: #f8f9fa; padding: 20px; }
+h2, h4 { margin-top: 20px; }
+.card-camera { background: #ffffff; border-radius: 8px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+.card-camera div { margin-bottom: 10px; }
+.card-camera button { margin-top: 5px; }
+@media (max-width: 576px) {
+  .card-camera div { flex: 1 1 45%; }
+}
+</style>
+</head>
+<body>
+
+<div class="container bg-white p-4 shadow-sm">
+
+  <h2>Checklist Técnico – Avaliação de CFTV</h2>
+
+  <!-- 1 – Dados do Cliente -->
+  <h4>1 – Dados do Cliente</h4>
+  <div class="mb-2"><label>Cliente:</label><input type="text" class="form-control" id="cliente"></div>
+  <div class="mb-2"><label>Endereço:</label><input type="text" class="form-control" id="endereco"></div>
+  <div class="mb-2"><label>Responsável:</label><input type="text" class="form-control" id="responsavel"></div>
+  <div class="mb-2"><label>Data da visita:</label><input type="date" class="form-control" id="data_visita"></div>
+  <div class="mb-2"><label>Técnico:</label><input type="text" class="form-control" id="tecnico"></div>
+
+  <!-- 2 – Informações Iniciais -->
+  <h4>2 – Informações Iniciais</h4>
+  <div class="mb-2"><label>Motivo da visita / Solicitação do cliente:</label><input type="text" class="form-control" id="motivo"></div>
+  <div class="mb-2">
+    <label>Tipo de sistema existente:</label><br>
+    <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="tipo_sistema" value="Analogico"><label class="form-check-label">Analógico</label></div>
+    <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="tipo_sistema" value="IP"><label class="form-check-label">IP</label></div>
+    <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="tipo_sistema" value="Hibrido"><label class="form-check-label">Híbrido</label></div>
+    <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="tipo_sistema" value="NaoIdentificado"><label class="form-check-label">Não identificado</label></div>
+  </div>
+  <div class="mb-2"><label>Marca e modelo do DVR/NVR:</label><input type="text" class="form-control" id="marca_modelo"></div>
+  <div class="mb-2"><label>Quantidade de canais:</label><input type="number" class="form-control" id="quantidade_canais"></div>
+  <div class="mb-2"><label>Resolução máxima:</label><input type="text" class="form-control" id="resolucao_maxima"></div>
+  <div class="mb-2">
+    <label>Firmware atualizado?</label><br>
+    <input type="radio" name="firmware" value="Sim"> Sim
+    <input type="radio" name="firmware" value="Nao"> Não
+  </div>
+  <div class="mb-2">
+    <label>Acesso remoto ativo?</label><br>
+    <input type="radio" name="acesso_remoto" value="Sim"> Sim
+    <input type="radio" name="acesso_remoto" value="Nao"> Não
+    <input type="text" class="form-control mt-1" placeholder="App" id="acesso_app">
+  </div>
+
+  <!-- 3 – Avaliação das Câmeras -->
+  <h4>3 – Avaliação das Câmeras</h4>
+  <div id="tabelaCamerasContainer"></div>
+  <button type="button" class="btn btn-success mb-3 w-100" onclick="adicionarCamera()">Adicionar Câmera</button>
+
+  <!-- 4 – Cabeamento e Infraestrutura -->
+  <h4>4 – Cabeamento e Infraestrutura</h4>
+  <div class="mb-2">
+    <label>Tipo de cabeamento:</label><br>
+    <input type="checkbox" value="Coaxial"> Coaxial
+    <input type="checkbox" value="UTP"> UTP (com balun)
+    <input type="checkbox" value="Fibra"> Fibra
+  </div>
+  <div class="mb-2">
+    <label>Estado do cabeamento:</label><br>
+    <input type="radio" name="estado_cab" value="Bom"> Bom
+    <input type="radio" name="estado_cab" value="Regular"> Regular
+    <input type="radio" name="estado_cab" value="Ruim"> Ruim
+  </div>
+  <div class="mb-2">
+    <label>Caixas/conectores ok?</label><br>
+    <input type="radio" name="caixas" value="Sim"> Sim
+    <input type="radio" name="caixas" value="Nao"> Não
+  </div>
+
+  <!-- 6 – Testes Funcionais -->
+  <h4>6 – Testes Funcionais</h4>
+  <div class="mb-2"><label>Imagem limpa?</label><br>
+    <input type="radio" name="img_limpa" value="Sim"> Sim
+    <input type="radio" name="img_limpa" value="Nao"> Não
+  </div>
+  <div class="mb-2"><label>IR noturno ok?</label><br>
+    <input type="radio" name="ir_ok" value="Sim"> Sim
+    <input type="radio" name="ir_ok" value="Nao"> Não
+  </div>
+
+  <!-- 9 – Observações Gerais -->
+  <h4>9 – Observações Gerais</h4>
+  <textarea class="form-control mb-2" rows="3"></textarea>
+
+  <!-- 10 – Assinatura do Cliente -->
+  <h4>10 – Assinatura do Cliente</h4>
+  <div class="mb-2"><label>Nome:</label><input type="text" class="form-control"></div>
+  <div class="mb-2"><label>Assinatura:</label><input type="text" class="form-control"></div>
+  <div class="mb-2"><label>Data:</label><input type="date" class="form-control"></div>
+
+  <button class="btn btn-primary w-100" onclick="gerarPDF()">Gerar PDF</button>
+</div>
+
+<script>
+let contador = 0;
+
+function adicionarCamera() {
+  contador++;
+  const container = document.getElementById('tabelaCamerasContainer');
+  
+  const div = document.createElement('div');
+  div.classList.add('card-camera', 'd-flex', 'flex-wrap', 'gap-2');
+  div.setAttribute('data-id', contador);
+  div.innerHTML = `
+    <div class="flex-fill"><label>Nº</label><input type="text" class="form-control" value="${contador}" readonly></div>
+    <div class="flex-fill"><label>Localização</label><input type="text" class="form-control"></div>
+    <div class="flex-fill"><label>Tipo</label><input type="text" class="form-control"></div>
+    <div class="flex-fill"><label>Resolução</label><input type="text" class="form-control"></div>
+    <div class="flex-fill"><label>Estado físico</label>
+      <select class="form-select"><option>Boa</option><option>Ruim</option></select>
+    </div>
+    <div class="flex-fill"><label>Visão noturna</label>
+      <select class="form-select"><option>Sim</option><option>Não</option></select>
+    </div>
+    <div class="flex-fill"><label>Funciona?</label>
+      <select class="form-select"><option>Sim</option><option>Não</option></select>
+    </div>
+    <div class="flex-fill"><label>Observações</label><input type="text" class="form-control"></div>
+    <button type="button" class="btn btn-danger w-100" onclick="removerCamera(${contador})">Remover Câmera</button>
+  `;
+  
+  container.appendChild(div);
+}
+
+function removerCamera(id) {
+  const container = document.getElementById('tabelaCamerasContainer');
+  const row = container.querySelector(`.card-camera[data-id='${id}']`);
+  if(row) container.removeChild(row);
+}
+
+function gerarPDF() {
+  const { jsPDF } = window.jspdf;
+  const container = document.querySelector('.container');
+  html2canvas(container, { scale: 2 }).then(canvas => {
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+    let position = 0;
+    let heightLeft = pdfHeight;
+    const pageHeight = pdf.internal.pageSize.getHeight();
+
+    while(heightLeft > 0) {
+      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
+      heightLeft -= pageHeight;
+      if(heightLeft > 0) {
+        pdf.addPage();
+        position = -heightLeft;
+      }
+    }
+    pdf.save('checklist_cftv.pdf');
+  });
+}
+</script>
+
+</body>
+</html>
